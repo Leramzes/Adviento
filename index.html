@@ -316,6 +316,17 @@ h1{position:relative;font-family:'Amatic SC',cursive;font-weight:700;line-height
 .card .vale{display:block;margin-top:10px;border-radius:10px;overflow:hidden;box-shadow:0 8px 18px rgba(40,10,60,.3);transform:rotate(-1.5deg);transition:transform .2s}
 .card .vale:hover{transform:rotate(0) scale(1.02)}
 .card .vale img{display:block;width:100%;height:auto}
+.card .qz-ops{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.card .qz-op{font:inherit;font-size:20px;line-height:1.2;padding:9px 14px;border-radius:14px;border:2px solid #d8c2ff;background:#fff;color:#4a2a6a;cursor:pointer;transition:transform .15s,background .2s}
+.card .qz-op:hover:not(:disabled){transform:scale(1.02);background:#fbf5ff}
+.card .qz-op.ok{background:linear-gradient(160deg,#d9f7e6,#b9efcf);border-color:#3fbf7f;color:#1d5c3c;font-weight:700}
+.card .qz-op.no{animation:qzNo .45s;border-color:#ff8fa8}
+.card .qz-op:disabled:not(.ok){opacity:.5;cursor:default}
+@keyframes qzNo{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.card .qz-msg{margin-top:10px;font-size:20px!important;color:#7d1d47;min-height:1em}
+.card .yt{position:relative;margin-top:10px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;box-shadow:0 8px 18px rgba(40,10,60,.3);background:#000}
+.card .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card .wa.ytb{background:#ff0033;box-shadow:0 5px 12px rgba(255,0,51,.35)}
 .card.gift:has(.img-gift){width:min(560px,100%)}
 .card.gift .emoji{font-size:48px}
 .card.gift .bigtag{width:70px;height:70px;font-size:40px;margin:2px auto}
@@ -443,16 +454,16 @@ const CONFIG = {
     11: 'Eres mi lugar favorito del mundo.',
     12: '¡Hoy es el día de nuestra chocolatada! ☕🍫 Disfrutémosla mucho, mi amor 💕',
     13: 'Si hoy estás cansadita, recuerda que aquí estoy para ti. Siempre. Espero verte con este regalito en nuestra próxima salida 💕',
-    14: 'Me gustas en todas tus versiones: la dormida, la con hambre y la que canta mal 😜',
+    14: '¿Nos vamos a poner mamados? 💪😏',
     15: 'Cada día contigo es mi regalo favorito.',
     16: 'Ojalá esta sorpresita te saque una sonrisa tan bonita como la tuya.',
     17: 'Gracias por creer en mí incluso cuando yo no lo hago.',
-    18: 'Una semana más y es Navidad… y yo ya tengo mi regalo: tú.',
-    19: 'Me haces querer ser mejor cada día.',
+    18: 'Nuestra cita con DoomsDay 🎬🍿💕',
+    19: 'Hoy toca un jueguito, mi amor… a ver cuánto me conoces 🤭',
     20: '¿Y si nos vamos a las carreras? 🏎️💨',
     21: 'Para tus noches tranquilas: préndela, relájate y deja que su aroma te abrace cuando yo no pueda. Que ilumine tu día como tú iluminas el mío 🕯️💛',
     22: 'Hace tiempo que no tenemos una de estas… ¡ábrelo! 👀💕',
-    23: 'Ya casi es Nochebuena… ¿estás emocionada? 🎄✨',
+    23: 'Hoy te regalo y te dedico esta canción 💕',
     24: '¡Feliz Navidad, mi amor! 🎄 Gracias por llenar mi vida de magia. Te amo infinito ❤️',
   },
 
@@ -475,6 +486,23 @@ const CONFIG = {
       titulo: 'Nuestro tiempo juntos 💞',
       desde: '2024-01-27T00:00',     // el día que empezó todo
       frase: 'De todos los caminos que pude tomar, el mejor fue el que me llevó a ti. Cada segundo de este contador lo volvería a vivir contigo, una y mil veces. Y lo más bonito es que este número nunca deja de crecer 💖',
+    },
+    19: {
+      tipo: 'quiz',
+      virtual: true,
+      titulo: '¿Cuál es mi lugar favorito para ir contigo? 🤔',
+      opciones: [
+        { t: 'Donde haya un árbol de Navidad y quedarnos viéndolo 🎄', ok: true },
+        { t: 'A la playitaa 🏖️', m: '¡Casi casi! Me encanta, pero no es la respuesta 🙈 Intenta otra vez' },
+        { t: 'A un lugar a solas 😈', m: 'Jajaja pícara 😏 Eso también… pero no es la respuesta. Intenta otra vez' },
+      ],
+      premio: '¡Acertaste, mi amor! 🎉🎄 Tu premio: <b>elegimos juntos nuestro próximo destino para viajar en el 2027</b>, para empezar el año nuevo bien bonito ✈️💕',
+    },
+    23: {
+      tipo: 'cancion',
+      titulo: 'Los Morunos – Motivos 🎶',
+      busqueda: 'Los Morunos Motivos',    // se usa si no hay enlace de YouTube
+      youtube: 'https://www.youtube.com/watch?v=ir4JyNEQ9JY',                       // pega aquí el enlace del video de YouTube
     },
   },
 
@@ -803,6 +831,16 @@ function showOpen(d, first) {
     <button class="btn">${virt ? 'Te quiero 💕' : first ? '¡A abrirla! 💕' : 'Cerrar'}</button>`, gift ? 'open gift' : 'open');
   const r = (CONFIG.regalos || {})[d];
   if (r && r.tipo === 'contador') { loveTick(r); timer = setInterval(() => loveTick(r), 1000); }
+  if (r && r.tipo === 'quiz') card.querySelectorAll('.qz-op').forEach(b => b.addEventListener('click', () => {
+    const o = r.opciones[+b.dataset.i], msg = card.querySelector('.qz-msg');
+    if (o.ok) {
+      b.classList.add('ok'); card.querySelectorAll('.qz-op').forEach(x => x.disabled = true);
+      msg.innerHTML = r.premio; confetti(b); burst(b, ['✈️', '🎄', '💕', '✨'], 14);
+      state.quiz ||= []; if (!state.quiz.includes(d)) { state.quiz.push(d); save(); }
+    } else {
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); msg.innerHTML = o.m;
+    }
+  }));
 }
 
 function loveTick(r) {
@@ -836,6 +874,25 @@ function regaloHTML(d) {
     <a class="vale" href="${r.imagen}" target="_blank" rel="noopener"><img src="${r.imagen}" alt="${r.titulo}"></a>
     <a class="wa" href="${r.imagen}" download>${r.textoBoton}</a>
   </div>`;
+  if (r.tipo === 'quiz') {
+    const ops = r.opciones.map((o, i) => [o, i]).sort(() => Math.random() - .5);
+    const won = (state.quiz || []).includes(d);
+    return `<div class="regalo quiz" data-day="${d}">
+    <h3>${r.titulo}</h3>
+    <div class="qz-ops">${ops.map(([o, i]) => `<button type="button" class="qz-op${won && o.ok ? ' ok' : ''}" data-i="${i}"${won ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>
+    <p class="qz-msg">${won ? r.premio : ''}</p>
+  </div>`;
+  }
+  if (r.tipo === 'cancion') {
+    const m = (r.youtube || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || (r.youtube || '').match(/^([\w-]{11})$/);
+    const busca = `https://www.youtube.com/results?search_query=${encodeURIComponent(r.busqueda || r.titulo)}`;
+    return `<div class="regalo song-gift">
+    <h3>${r.titulo}</h3>${r.texto ? `<p>${r.texto}</p>` : ''}
+    ${m ? `<div class="yt"><iframe width="560" height="315" src="https://www.youtube.com/embed/${m[1]}?rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <p style="font-size:15px;margin-top:6px"><a href="https://www.youtube.com/watch?v=${m[1]}" target="_blank" rel="noopener" style="color:#9a5a86">¿No carga? Ábrelo en YouTube ▶</a></p>`
+        : `<a class="wa ytb" href="${busca}" target="_blank" rel="noopener">▶ Escuchar en YouTube</a>`}
+  </div>`;
+  }
   const link = `https://wa.me/${(r.numero || '').replace(/\D/g, '')}?text=${encodeURIComponent(r.mensaje || '')}`;
   return `<div class="regalo wa-gift">
     <div class="wa-noti">
